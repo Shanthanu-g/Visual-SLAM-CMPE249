@@ -482,8 +482,13 @@ def main():
     args = parser.parse_args()
     config = load_configuration(args.config, args.scenario)
     if args.action == 'summarize':
-        from .report import report
-        report(args.output)
+        manifest = json.loads((args.output / 'manifest.json').read_text())
+        if manifest['config'].get('record_video') is False:
+            from .analysis import write_pair_report
+            write_pair_report(args.output)
+        else:
+            from .report import report
+            report(args.output)
         return
     client, host = connect(args.host, args.port)
     if args.action == 'probe':
