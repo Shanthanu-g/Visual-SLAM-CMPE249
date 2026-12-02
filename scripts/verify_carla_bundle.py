@@ -47,17 +47,25 @@ def verify(directory):
     runtime = Path(os.environ.get('CMPE249_RUNTIME_ROOT', '/opt/cmpe249'))
     check(digest(runtime / 'build/localization/orb_stream') == manifest['orb_stream_binary_sha256'], 'Stereo adapter binary changed')
     config = manifest['config']
-    comparison = json.loads((directory / 'comparison.json').read_text())
+    recorded = config.get('record_video', True)
+    comparison_path = 'comparison.json' if recorded else 'evaluation/comparison.json'
+    comparison = json.loads((directory / comparison_path).read_text())
     camera = config['camera']
     video_metadata = {}
     for arm in ['ground_truth', 'orb_slam3']:
         trial = directory / arm
         summary = json.loads((trial / 'summary.json').read_text())
-        check(summary == comparison[arm], f'{arm}: comparison summary mismatch')
+        if recorded:
+            check(summary == comparison[arm], f'{arm}: comparison summary mismatch')
+        else:
+            check(comparison['trials'][arm]['outcome'] == summary['outcome'], f'{arm}: evaluated outcome mismatch')
         with (trial / 'telemetry.csv').open() as handle:
             rows = [{key: float(value) for key, value in row.items()} for row in csv.DictReader(handle)]
         check(rows and len(rows) == summary['frames'], f'{arm}: missing or inconsistent telemetry')
         for previous, current in zip(rows, rows[1:]):
+            if manifest.get('kind') == 'live':
+                check(current['frame'] > previous['frame'] and current['time_s'] > previous['time_s'], f'{arm}: nonmonotonic live sample')
+                continue
             check(current['frame'] - previous['frame'] == 1, f'{arm}: skipped simulator frame')
             check(abs(current['time_s'] - previous['time_s'] - config['fixed_delta_seconds']) < 1e-5, f'{arm}: incorrect simulation cadence')
         check(math.isclose(rows[-1]['time_s'], summary['sim_seconds'], abs_tol=1e-7), f'{arm}: inconsistent duration')
@@ -75,7 +83,8 @@ def verify(directory):
                 check(row['tracking_state'] == 2 and row['map_reset'] == 0, f'{arm}: invalid tracking state used as a pose')
         physics = json.loads((trial / 'physics.json').read_text())
         check(physics['max_steer_deg'][:2] == [config['controller']['max_steer_deg']]*2, f'{arm}: steering calibration mismatch')
-        video_metadata[arm] = video_info(trial / 'drive.mp4', camera['width'], camera['height'])
+        if recorded:
+            video_metadata[arm] = video_info(trial / 'drive.mp4', camera['width'], camera['height'])
         if 'expected_weather' in manifest:
             actual = json.loads((trial / 'weather.json').read_text())
             check(actual == manifest['expected_weather'], f'{arm}: actual weather differs from requested condition')
@@ -88,11 +97,14 @@ def verify(directory):
                 a.pop('wheel_positions_cm', None)
                 b.pop('wheel_positions_cm', None)
             check(a == b, f'Pair settings differ: {name}')
-    video_metadata['comparison'] = video_info(directory / 'comparison.mp4', 2*camera['width'], camera['height'])
-    decoded = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(directory / 'comparison.mp4'), '-f', 'null', '-'], capture_output=True, text=True)
-    check(decoded.returncode == 0 and not decoded.stderr.strip(), f'Comparison video decoding failed: {decoded.stderr}')
+    if recorded:
+        video_metadata['comparison'] = video_info(directory / 'comparison.mp4', 2*camera['width'], camera['height'])
+        decoded = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(directory / 'comparison.mp4'), '-f', 'null', '-'], capture_output=True, text=True)
+        check(decoded.returncode == 0 and not decoded.stderr.strip(), f'Comparison video decoding failed: {decoded.stderr}')
+    else:
+        check(not any(directory.rglob('*.mp4')), 'Unexpected recording in telemetry-only run')
     result = {'status': 'passed', 'checks': ['source/config/route/binary hashes', 'telemetry cadence and summary consistency',
-        'tracking validity and steering calibration', 'video dimensions and full comparison decode'], 'videos': video_metadata}
+        'tracking validity and steering calibration', 'video dimensions and full comparison decode' if recorded else 'telemetry-only output'], 'videos': video_metadata}
     (directory / 'verification.json').write_text(json.dumps(result, indent=2) + '\n')
     print(f'CARLA pair audit passed: {directory}')
 
