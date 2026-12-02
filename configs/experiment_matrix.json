@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "status": "Demo parameters frozen from recorded November 30 runs; 24-drive formal study remains planned, not executed.",
+  "fixed_across_all_runs": {
+    "town": "Town02",
+    "route": "configs/routes/town02_demo.json",
+    "traffic": "none",
+    "controller": "pure_pursuit, frozen gains from configs/carla_demo.json",
+    "stereo_rig": "stereo.yaml from runner, unchanged across conditions",
+    "world_reset_policy": "reload world before every trial"
+  },
+  "weather_fields_note": "Fields map 1:1 to carla.WeatherParameters attributes.",
+  "conditions": [
+    {
+      "condition_id": "baseline_day",
+      "description": "ClearNoon baseline",
+      "changed_variable": null,
+      "target_speed_mps": 3.0,
+      "weather": {
+        "cloudiness": 5.0,
+        "precipitation": 0.0,
+        "precipitation_deposits": 0.0,
+        "wind_intensity": 10.0,
+        "sun_azimuth_angle": -1.0,
+        "sun_altitude_angle": 45.0,
+        "fog_density": 2.0,
+        "fog_distance": 0.75,
+        "wetness": 0.0,
+        "fog_falloff": 0.10000000149011612,
+        "scattering_intensity": 1.0,
+        "mie_scattering_scale": 0.029999999329447746,
+        "rayleigh_scattering_scale": 0.03310000151395798,
+        "dust_storm": 0.0
+      },
+      "parameter_status": "recorded_demo_settings"
+    },
+    {
+      "condition_id": "low_light",
+      "description": "Low light: sun altitude -10 degrees",
+      "changed_variable": "lighting",
+      "target_speed_mps": 3.0,
+      "weather": {
+        "cloudiness": 5.0,
+        "precipitation": 0.0,
+        "precipitation_deposits": 0.0,
+        "wind_intensity": 10.0,
+        "sun_azimuth_angle": -1.0,
+        "sun_altitude_angle": -10.0,
+        "fog_density": 2.0,
+        "fog_distance": 0.75,
+        "wetness": 0.0,
+        "fog_falloff": 0.10000000149011612,
+        "scattering_intensity": 1.0,
+        "mie_scattering_scale": 0.029999999329447746,
+        "rayleigh_scattering_scale": 0.03310000151395798,
+        "dust_storm": 0.0
+      },
+      "parameter_status": "recorded_demo_settings"
+    },
+    {
+      "condition_id": "rain",
+      "description": "Rain: 80% precipitation, wet road, daylight",
+      "changed_variable": "weather",
+      "target_speed_mps": 3.0,
+      "weather": {
+        "cloudiness": 5.0,
+        "precipitation": 80.0,
+        "precipitation_deposits": 80.0,
+        "wind_intensity": 10.0,
+        "sun_azimuth_angle": -1.0,
+        "sun_altitude_angle": 45.0,
+        "fog_density": 2.0,
+        "fog_distance": 0.75,
+        "wetness": 90.0,
+        "fog_falloff": 0.10000000149011612,
+        "scattering_intensity": 1.0,
+        "mie_scattering_scale": 0.029999999329447746,
+        "rayleigh_scattering_scale": 0.03310000151395798,
+        "dust_storm": 0.0
+      },
+      "parameter_status": "recorded_demo_settings"
+    },
+    {
+      "condition_id": "high_speed",
+      "description": "Higher speed: 6 m/s target, daylight",
+      "changed_variable": "target_speed",
+      "target_speed_mps": 6.0,
+      "weather": {
+        "cloudiness": 5.0,
+        "precipitation": 0.0,
+        "precipitation_deposits": 0.0,
+        "wind_intensity": 10.0,
+        "sun_azimuth_angle": -1.0,
+        "sun_altitude_angle": 45.0,
+        "fog_density": 2.0,
+        "fog_distance": 0.75,
+        "wetness": 0.0,
+        "fog_falloff": 0.10000000149011612,
+        "scattering_intensity": 1.0,
+        "mie_scattering_scale": 0.029999999329447746,
+        "rayleigh_scattering_scale": 0.03310000151395798,
+        "dust_storm": 0.0
+      },
+      "parameter_status": "recorded_demo_settings"
+    }
+  ],
+  "runs": [
+    {
+      "pair_id": "baseline_day_r1",
+      "condition_id": "baseline_day",
+      "repetition": 1,
+      "seed": 249,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "baseline_day_r2",
+      "condition_id": "baseline_day",
+      "repetition": 2,
+      "seed": 250,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "baseline_day_r3",
+      "condition_id": "baseline_day",
+      "repetition": 3,
+      "seed": 251,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "low_light_r1",
+      "condition_id": "low_light",
+      "repetition": 1,
+      "seed": 249,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "low_light_r2",
+      "condition_id": "low_light",
+      "repetition": 2,
+      "seed": 250,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "low_light_r3",
+      "condition_id": "low_light",
+      "repetition": 3,
+      "seed": 251,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "rain_r1",
+      "condition_id": "rain",
+      "repetition": 1,
+      "seed": 249,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "rain_r2",
+      "condition_id": "rain",
+      "repetition": 2,
+      "seed": 250,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "rain_r3",
+      "condition_id": "rain",
+      "repetition": 3,
+      "seed": 251,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "high_speed_r1",
+      "condition_id": "high_speed",
+      "repetition": 1,
+      "seed": 249,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "high_speed_r2",
+      "condition_id": "high_speed",
+      "repetition": 2,
+      "seed": 250,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    },
+    {
+      "pair_id": "high_speed_r3",
+      "condition_id": "high_speed",
+      "repetition": 3,
+      "seed": 251,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal",
+      "status": "planned_not_executed"
+    }
+  ],
+  "totals": {
+    "conditions": 4,
+    "repetitions": 3,
+    "pairs": 12,
+    "drives": 24
+  },
+  "original_proposal": "configs/experiment_matrix.proposed.json",
+  "demo_runs": [
+    {
+      "run_id": "demo_20261201T020831Z_baseline_day_r1",
+      "condition_id": "baseline_day",
+      "repetition": 1,
+      "seed": 249,
+      "kind": "demo",
+      "source_manifest_sha256": "571027f3e0213c5eab874882aae215f87afcb2b4223db75318cd64a1fc03f4ad",
+      "origin": "Explicit integration metadata for the November 30 demo campaign. Original execution manifest is preserved.",
+      "directory": "/mnt/d/PROJECTS/CMPE 286 project/results/carla/20261201T020831Z",
+      "ground_truth_completed": true
+    },
+    {
+      "run_id": "demo_20261201T031555Z_rain_r1",
+      "condition_id": "rain",
+      "repetition": 1,
+      "seed": 249,
+      "kind": "demo",
+      "source_manifest_sha256": "99bd190ec68355332fb02b108103b9c57ec1921174b025f2a909f93e36e3b2e4",
+      "origin": "Explicit integration metadata for the November 30 demo campaign. Original execution manifest is preserved.",
+      "directory": "/mnt/d/PROJECTS/CMPE 286 project/results/demo_dec03/20261201T031555Z/rain",
+      "ground_truth_completed": true
+    },
+    {
+      "run_id": "demo_20261201T031555Z_low_light_r1",
+      "condition_id": "low_light",
+      "repetition": 1,
+      "seed": 249,
+      "kind": "demo",
+      "source_manifest_sha256": "60e954a70d8103a7e0e7156aa390b02655d46907fe5588f7d22241d53044b550",
+      "origin": "Explicit integration metadata for the November 30 demo campaign. Original execution manifest is preserved.",
+      "directory": "/mnt/d/PROJECTS/CMPE 286 project/results/demo_dec03/20261201T031555Z/low_light",
+      "ground_truth_completed": true
+    },
+    {
+      "run_id": "demo_20261201T031555Z_high_speed_r1",
+      "condition_id": "high_speed",
+      "repetition": 1,
+      "seed": 249,
+      "kind": "demo",
+      "source_manifest_sha256": "55021c686d8dccc39c9275b9ab155e12d20eb3507c6c043ad29b7f87582385a7",
+      "origin": "Explicit integration metadata for the November 30 demo campaign. Original execution manifest is preserved.",
+      "directory": "/mnt/d/PROJECTS/CMPE 286 project/results/demo_dec03/20261201T031555Z/higher_speed",
+      "ground_truth_completed": true
+    }
+  ]
+}

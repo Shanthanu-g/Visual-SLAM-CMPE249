@@ -1,0 +1,6 @@
+{
+  "id": "rain",
+  "label": "Rain: 80% precipitation, wet road, daylight",
+  "weather_overrides": {"precipitation": 80.0, "precipitation_deposits": 80.0, "wetness": 90.0},
+  "speed_mps": 3.0
+}

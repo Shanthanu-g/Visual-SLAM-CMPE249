@@ -1,0 +1,6 @@
+{
+  "id": "low_light",
+  "label": "Low light: sun altitude -10 degrees",
+  "weather_overrides": {"sun_altitude_angle": -10.0},
+  "speed_mps": 3.0
+}

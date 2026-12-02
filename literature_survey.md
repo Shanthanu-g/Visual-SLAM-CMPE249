@@ -2,9 +2,9 @@
 
 ## Survey Scope
 
-The survey covers work published from 2023 through 2025. ORB-SLAM3 is retained as the project baseline because it is mature, reproducible, and supports stereo and visual-inertial configurations, although its original publication predates this survey window. Recent research increasingly combines learned correspondence, global optimization, neural scene representations, Gaussian splatting, and tightly coupled multi-sensor fusion. Most of these methods offer capabilities beyond the semester implementation but help define meaningful comparisons and extensions.
+We reviewed papers from 2023 through 2025 on visual odometry, mapping and sensor fusion. ORB-SLAM3 (2021) is the stereo baseline in our experiments.
 
-## Selected Systems
+## Selected systems
 
 | Work | Year | Main contribution | Relevance and limitation for this project |
 |---|---:|---|---|
@@ -19,17 +19,10 @@ The survey covers work published from 2023 through 2025. ORB-SLAM3 is retained a
 | [FAST-LIVO2: Fast, Direct LiDAR-Inertial-Visual Odometry](https://arxiv.org/abs/2408.14035) | 2024 | Tightly fuses raw LiDAR, IMU, and image measurements in a unified voxel map using sequential Kalman-filter updates. | Represents the correct technical direction for true LiDAR-visual-inertial fusion. Implementing it alongside ORB-SLAM3 would exceed the semester scope, so LiDAR fusion is retained as future work. |
 | [MASt3R-SLAM: Real-Time Dense SLAM with 3D Reconstruction Priors](https://openaccess.thecvf.com/content/CVPR2025/html/Murai_MASt3R-SLAM_Real-Time_Dense_SLAM_with_3D_Reconstruction_Priors_CVPR_2025_paper.html) | 2025 | Uses learned 3D reconstruction priors to perform dense tracking and mapping without relying on a conventional fixed camera model in the same way as classical pipelines. | Shows how foundation-style 3D priors may reduce calibration and correspondence limitations. Its novelty and complexity make it a research comparison rather than the implementation baseline. |
 
-## Synthesis of the Literature
+## How the studies informed the experiment
 
-Three trends are clear. First, learned correspondence systems such as DPVO and AirSLAM target failure modes of hand-engineered visual features. Second, dense neural or Gaussian representations such as GO-SLAM, SplaTAM, Gaussian Splatting SLAM, Loopy-SLAM, and SNI-SLAM combine localization with higher-quality reconstruction. Third, FAST-LIVO2 and NeRF-LOAM demonstrate that robust LiDAR integration requires a purpose-built estimation or mapping architecture rather than simply attaching LiDAR data to a visual SLAM system.
+DPVO and AirSLAM offer different ways to match visual features under changing illumination. Dense mapping methods also optimize reconstruction quality, which our lane-following test does not measure. We chose ORB-SLAM3 because its stereo mode provides metric scale and exposes tracking state alongside pose. That lets us check whether a valid pose is accurate enough to steer through a turn.
 
-For this project, ORB-SLAM3 remains the appropriate baseline because the main research question concerns reproducible behavior across real-road recordings and controlled CARLA conditions, not creation of a new map representation. The most useful contribution is a controlled evaluation harness with transparent ground-truth isolation, consistent metrics, failure reporting, and a closed-loop demonstration. AirSLAM or DPVO can be added as one comparison only if the core pipeline is stable by the end of Week 10.
-
-## Identified Gap
-
-The individual ingredients are established, and many papers report benchmark accuracy. A manageable project gap remains in demonstrating, on consumer hardware, how a mature feature-based stereo SLAM system behaves when the same evaluation design spans recorded road data, controlled simulator stressors, runtime measurement, and pose-based feedback control. This is primarily a systems-evaluation contribution rather than a new SLAM algorithm.
-
-## Baseline Outside the Survey Window
+## Baseline
 
 - Campos et al., [ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial, and Multimap SLAM](https://ieeexplore.ieee.org/document/9440682), IEEE Transactions on Robotics, 2021.
-

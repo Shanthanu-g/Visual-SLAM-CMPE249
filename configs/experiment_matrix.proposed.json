@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED - weather/lighting values and high_speed target are provisional until GT pilots; freeze in docs/experiment_protocol.md section 8",
+  "fixed_across_all_runs": {
+    "town": "Town02",
+    "route": "configs/routes/<frozen route file>",
+    "traffic": "none",
+    "controller": "pure_pursuit, frozen gains from configs/carla_demo.json",
+    "stereo_rig": "stereo.yaml from runner, unchanged across conditions",
+    "world_reset_policy": "reload world before every trial"
+  },
+  "weather_fields_note": "Fields map 1:1 to carla.WeatherParameters attributes.",
+  "conditions": [
+    {
+      "condition_id": "baseline_day",
+      "description": "Clear daylight baseline",
+      "changed_variable": null,
+      "target_speed_mps": 3.0,
+      "weather": {
+        "cloudiness": 10.0,
+        "precipitation": 0.0,
+        "precipitation_deposits": 0.0,
+        "wetness": 0.0,
+        "wind_intensity": 5.0,
+        "fog_density": 0.0,
+        "sun_altitude_angle": 60.0,
+        "sun_azimuth_angle": 0.0
+      }
+    },
+    {
+      "condition_id": "low_light",
+      "description": "Lighting only: low sun / dusk",
+      "changed_variable": "lighting",
+      "target_speed_mps": 3.0,
+      "weather": {
+        "cloudiness": 10.0,
+        "precipitation": 0.0,
+        "precipitation_deposits": 0.0,
+        "wetness": 0.0,
+        "wind_intensity": 5.0,
+        "fog_density": 0.0,
+        "sun_altitude_angle": 2.0,
+        "sun_azimuth_angle": 0.0
+      }
+    },
+    {
+      "condition_id": "rain",
+      "description": "Weather only: rain with wet road, daylight sun kept",
+      "changed_variable": "weather",
+      "target_speed_mps": 3.0,
+      "weather": {
+        "cloudiness": 80.0,
+        "precipitation": 60.0,
+        "precipitation_deposits": 40.0,
+        "wetness": 60.0,
+        "wind_intensity": 5.0,
+        "fog_density": 0.0,
+        "sun_altitude_angle": 60.0,
+        "sun_azimuth_angle": 0.0
+      }
+    },
+    {
+      "condition_id": "high_speed",
+      "description": "Target speed only; same gains",
+      "changed_variable": "target_speed",
+      "target_speed_mps": 6.0,
+      "weather": {
+        "cloudiness": 10.0,
+        "precipitation": 0.0,
+        "precipitation_deposits": 0.0,
+        "wetness": 0.0,
+        "wind_intensity": 5.0,
+        "fog_density": 0.0,
+        "sun_altitude_angle": 60.0,
+        "sun_azimuth_angle": 0.0
+      }
+    }
+  ],
+  "runs": [
+    {
+      "pair_id": "baseline_day_r1",
+      "condition_id": "baseline_day",
+      "repetition": 1,
+      "seed": 249,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "baseline_day_r2",
+      "condition_id": "baseline_day",
+      "repetition": 2,
+      "seed": 250,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "baseline_day_r3",
+      "condition_id": "baseline_day",
+      "repetition": 3,
+      "seed": 251,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "low_light_r1",
+      "condition_id": "low_light",
+      "repetition": 1,
+      "seed": 249,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "low_light_r2",
+      "condition_id": "low_light",
+      "repetition": 2,
+      "seed": 250,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "low_light_r3",
+      "condition_id": "low_light",
+      "repetition": 3,
+      "seed": 251,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "rain_r1",
+      "condition_id": "rain",
+      "repetition": 1,
+      "seed": 249,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "rain_r2",
+      "condition_id": "rain",
+      "repetition": 2,
+      "seed": 250,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "rain_r3",
+      "condition_id": "rain",
+      "repetition": 3,
+      "seed": 251,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "high_speed_r1",
+      "condition_id": "high_speed",
+      "repetition": 1,
+      "seed": 249,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "high_speed_r2",
+      "condition_id": "high_speed",
+      "repetition": 2,
+      "seed": 250,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    },
+    {
+      "pair_id": "high_speed_r3",
+      "condition_id": "high_speed",
+      "repetition": 3,
+      "seed": 251,
+      "arms": [
+        "ground_truth",
+        "orb_slam3"
+      ],
+      "kind": "formal"
+    }
+  ],
+  "totals": {
+    "conditions": 4,
+    "repetitions": 3,
+    "pairs": 12,
+    "drives": 24
+  }
+}

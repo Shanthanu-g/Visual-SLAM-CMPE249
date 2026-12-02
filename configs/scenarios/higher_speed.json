@@ -1,0 +1,6 @@
+{
+  "id": "higher_speed",
+  "label": "Higher speed: 6 m/s target, daylight",
+  "weather_overrides": {},
+  "speed_mps": 6.0
+}

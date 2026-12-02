@@ -1,108 +1,30 @@
-# Software-Only Evaluation of Visual SLAM for Autonomous Driving
+# When does visual localization make a car leave its lane?
 
-**Course:** CMPE 249  
-**Team member:** Shanthanu Gopikrishnan, Bhavdeep Randhawa
-**Selected track:** Spatial Computing and Autonomous Systems  
+CMPE 249 · Shanthanu Gopikrishnan and Bhavdeep Randhawa
 
-## Abstract
+We drive the same CARLA route twice. Pure Pursuit steers from the simulator's vehicle pose on the first drive and from stereo ORB-SLAM3 on the second. CARLA measures the actual path of both cars. A scalar speedometer and one known starting pose are available in both runs.
 
-This project evaluates an autonomous-driving localization pipeline using visual simultaneous localization and mapping (SLAM) Solution. ORB-SLAM3 will estimate vehicle motion from stereo images recorded in the KITTI dataset and generated in the CARLA simulator. Estimated trajectories will be compared with ground truth using trajectory error, tracking availability, and processing-rate metrics. If the localization pipeline is stable, its estimated pose will also be used by a basic waypoint-following controller in CARLA. The goal is to provide a reproducible evaluation of localization behavior, computational feasibility, and failure modes under simulated lighting, weather, motion, and traffic changes on a desktop equipped with an NVIDIA RTX 4070 SUPER.
+The December 3 demo uses a 185 m Town02 route with two turns and four oncoming cars. At 25 seconds the weather changes near the second turn. Watch the estimated pose, actual distance from lane center, and route progress. ORB can keep reporting valid tracking while giving the controller the wrong heading.
 
-## Problem Statement
+- [Set up and run the demo on Windows](START_HERE.md)
+- [Failure conditions and paired measurements](docs/urban_failures.md)
+- [Experiment protocol and telemetry fields](docs/experiment_protocol.md)
+- [Team roles and report schedule](TEAM_PLAN.md)
+- [Related work](literature_survey.md)
 
-Autonomous vehicles need a reliable estimate of their position when GPS is inaccurate, obstructed, or unavailable. Visual SLAM can estimate motion using cameras, but feature-based methods can lose tracking under low texture, rapid motion, difficult lighting, or dynamic traffic. This project asks:
+## Project files
 
-> How accurately and reliably can ORB-SLAM3 localize a software-simulated vehicle and process real-world driving recordings, and is its pose estimate stable enough to support basic waypoint following in CARLA?
-
-## Scope
-
-### Core deliverables
-
-- Run ORB-SLAM3 in stereo mode on selected KITTI odometry sequences.
-- Create a synchronized stereo-camera vehicle configuration in CARLA.
-- Feed CARLA stereo frames into ORB-SLAM3 without using simulator ground truth for localization.
-- Compare estimated and ground-truth trajectories.
-- Report Absolute Trajectory Error (ATE), Relative Pose Error (RPE), tracking availability, and processing rate.
-- Evaluate baseline, low-light, rain, and dynamic-traffic scenarios.
-- Attempt closed-loop waypoint following using the SLAM estimate.
-
-### Future goals
-
-- Add stereo-inertial processing.
-- Accumulate LiDAR scans using ORB-SLAM3 pose estimates.
-- Add a ROS2 interface.
-- Compare ORB-SLAM3 with one recent learned odometry system.
-
-Native LiDAR-camera fusion, dense neural reconstruction, multi-agent SLAM, Jetson deployment, and physical-vehicle testing are outside the semester scope.
-
-## System Architecture
-
-```mermaid
-flowchart TD
-    A["KITTI recordings"] --> C["Stereo input adapter"]
-    B["CARLA sensor rig"] --> C
-    C --> D["ORB-SLAM3 stereo"]
-    D --> E["Estimated pose and sparse map"]
-    E --> F["Trajectory evaluator"]
-    E --> G["Waypoint controller"]
-    H["Ground truth: evaluation only"] --> F
-    G --> B
-```
-
-Ground truth is isolated from the localization and control path and is used only for evaluation.
-
-## Inputs and Outputs
-
-| Category | Contents |
+| Path | Purpose |
 |---|---|
-| Inputs | Rectified left/right images, timestamps, camera calibration, and scenario metadata |
-| Evaluation-only inputs | KITTI poses or CARLA ground-truth transforms |
-| Primary outputs | Timestamped 6-DoF estimated trajectory and tracking state |
-| Secondary outputs | ORB-SLAM3 sparse map, runtime logs, metric files, plots, and demo video |
-| Control output | Steering, throttle, and braking commands from a basic waypoint controller |
+| `configs/routes/town02_urban.json` | Lane centerline, spawn, lane widths, traffic start times |
+| `src/carla_demo/run.py` | Paired trials, sensors, scoring and stop conditions |
+| `src/carla_demo/urban.py` | Oncoming vehicles and weather factors |
+| `src/carla_demo/controller.py` | Shared Pure Pursuit steering and speed controller |
+| `src/orb_stream.cpp`, `src/carla_demo/localization.py` | Stereo tracking, pose conversion and validity |
+| `src/carla_demo/analysis.py` | Error bursts, driving metrics, figures and tables |
+| `scripts/run_urban_matrix.sh` | Eight weather settings, a full-storm repeat, and two camera obstructions |
+| `src/stereo_runner.cpp`, `scripts/evaluate_kitti.py` | Recorded KITTI stereo odometry and trajectory errors |
 
-## Success Criteria
+## Earlier checks
 
-The project uses tiered criteria so an integration issue in the controller does not invalidate the localization study.
-
-### Minimum viable success
-
-- Complete evaluation on at least three KITTI sequences and three CARLA scenarios.
-- Track at least 90% of frames in the baseline CARLA scenario.
-- Sustain at least 20 processed frames per second at the selected camera resolution.
-- Produce repeatable ATE and RPE results from saved configurations and scripts.
-
-### Target success
-
-- Baseline translational ATE RMSE at or below 2% of route length after the declared trajectory alignment.
-- At least 80% route completion in one CARLA waypoint route using only the SLAM pose for localization.
-- Mean cross-track error below 1.5 m on that route.
-- Quantified degradation across low-light, rain, and dynamic-traffic conditions.
-
-These thresholds are project targets, not safety guarantees.
-
-## Planned Technology
-
-- Ubuntu 22.04
-- ORB-SLAM3
-- CARLA
-- KITTI Odometry dataset
-- C++, Python, OpenCV, Eigen, Pangolin, and evo
-- NVIDIA RTX 4070 SUPER desktop GPU
-- ROS2 and PCL only if core milestones are completed early
-
-## Evaluation Policy
-
-- Ground truth will never be passed to ORB-SLAM3 or the waypoint controller.
-- The same camera settings and evaluation code will be used across repeated runs.
-- Failed runs and tracking losses will be reported rather than discarded.
-- Hardware, resolution, simulator settings, and software versions will be recorded with results.
-- Claims will be limited to dataset and simulation evidence.
-
-## Baseline Resources
-
-- [ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3)
-- [CARLA simulator](https://carla.org/)
-- [KITTI Visual Odometry benchmark](https://www.cvlibs.net/datasets/kitti/eval_odometry.php)
-- [evo trajectory evaluation tools](https://github.com/MichaelGrupp/evo)
-
+Both cars finished the original 105 m route in daylight, rain, low light and at a higher speed. ORB cross-track RMSE ranged from 0.160 to 0.211 m. Each setting had one pair. On the first 300 stereo frames of KITTI sequence 07, ORB returned 300 valid poses and online position RMSE was 0.460 m after one starting-pose alignment.
