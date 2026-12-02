@@ -1,0 +1,11 @@
+{
+  "platform": "Ubuntu 22.04 / WSL 2",
+  "orb_slam3": {
+    "url": "https://github.com/UZ-SLAMLab/ORB_SLAM3.git",
+    "commit": "4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4"
+  },
+  "pangolin": {
+    "url": "https://github.com/stevenlovegrove/Pangolin.git",
+    "commit": "dd801d244db3a8e27b7fe8020cd751404aa818fd"
+  }
+}

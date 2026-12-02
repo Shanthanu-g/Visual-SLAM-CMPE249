@@ -1,0 +1,13 @@
+{
+  "map": "Town02",
+  "vehicle": "vehicle.tesla.model3",
+  "seed": 249,
+  "fixed_delta_seconds": 0.05,
+  "camera": {"width": 960, "height": 540, "fov_deg": 90.0, "baseline_m": 0.54, "x_m": 1.5, "z_m": 1.8},
+  "controller": {"speed_mps": 3.0, "lookahead_m": 4.0, "wheelbase_m": 2.8, "rear_axle_x_m": -1.4, "max_steer_deg": 35.0, "speed_kp": 0.4, "speed_ki": 0.08},
+  "warmup_ticks": 30,
+  "tracking_loss_timeout_s": 0.5,
+  "lane_departure_duration_s": 0.5,
+  "max_sim_seconds": 100.0,
+  "record_every_ticks": 4
+}

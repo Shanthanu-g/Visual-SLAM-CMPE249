@@ -1,0 +1,11 @@
+# Local dependencies, datasets, and generated runs
+.runtime/
+third_party/
+data/
+results/
+build/
+.venv/
+__pycache__/
+*.pyc
+core
+core.*
