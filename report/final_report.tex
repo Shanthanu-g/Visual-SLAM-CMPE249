@@ -1,0 +1,109 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{booktabs,tikz,pgfplots}
+\usepackage[hidelinks]{hyperref}
+\pgfplotsset{compat=1.17}
+\def\DemoURL{}
+\newcommand{\DemoLink}{\ifx\DemoURL\empty Pending upload\else\href{\DemoURL}{Watch the demo}\fi}
+\title{When Does Visual Localization Error Cause Lane Departure?\\A Paired ORB-SLAM3 Study in CARLA}
+\author{\IEEEauthorblockN{Shanthanu Gopikrishnan and Bhavdeep Randhawa}
+\IEEEauthorblockA{CMPE 249, San Jos\'e State University\\
+\href{https://github.com/Shanthanu-g/Visual-SLAM-CMPE249}{GitHub repository}\quad Video demo: \DemoLink}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study when stereo visual localization errors change closed-loop lane following. In each condition, two cars drive a 185.11-m urban CARLA route with the same Pure Pursuit controller, vehicle and traffic schedule. One controller receives simulator ground truth and the other receives online ORB-SLAM3 estimates. The study covers all combinations of night, rain and dense fog, a repeated full storm and two stereo-camera interruptions. Ground truth finished all eleven drives. ORB-SLAM3 finished four, produced six sustained lane departures and timed out once after tracking loss. Every weather-related departure occurred while the tracker supplied a valid pose on every frame. In the first full storm, a pose-error burst preceded departure by 1.95 seconds. At termination, cross-track error was 1.31 m with ORB-SLAM3 and 0.03 m with ground truth at the same simulation time. A brief camera interruption instead triggered braking and recovery. The results show how inaccurate valid poses and explicit tracking loss produce different driving outcomes on the tested route.
+\end{abstract}
+\section{Introduction}
+How far can a car follow its lane after its pose estimate starts drifting? We test whether changing the controller's pose source changes the driving outcome. The ground-truth arm shows how the same controller handles the route given the true pose. We trace pose error, steering and actual lane departure over time. This matters because an early stop can cut difficult sections out of a drive's aggregate error.
+
+\section{Related Work}
+ORB-SLAM3 provides stereo and visual-inertial localization and measures accuracy and robustness on recorded sequences~\cite{orb}. KITTI supplies real-road stereo imagery and reference trajectories~\cite{kitti}. CARLA supports controlled sensor and weather configurations for closed-loop driving~\cite{carla}. DPVO uses learned patch correspondences for monocular visual odometry~\cite{dpvo}. It provides a candidate learned comparison. Our measured sources are stereo ORB-SLAM3 and the simulator oracle.
+
+\section{Methodology}
+CARLA 0.9.15 runs on Windows and Ubuntu under WSL runs the estimator and controller. The cameras supply synchronized $960\times540$ stereo frames with a 0.54-m baseline. One starting pose anchors the map. Camera extrinsics convert later estimates to vehicle poses. Both arms share the scalar speedometer and the same Pure Pursuit controller with 4-m lookahead and 4-m/s target speed. ORB runs diagnostically in the ground-truth arm. CARLA scores both paths.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize},box/.style={draw,rounded corners,align=center,minimum width=2cm,minimum height=.68cm}]
+\node[box] (gt) at (0,0) {CARLA\\true pose};
+\node[box] (orb) at (0,-1.05) {Stereo images\\ORB-SLAM3 pose};
+\node[box] (pp) at (2.7,-.525) {Same Pure Pursuit\\controller};
+\node[box] (out) at (5.4,-.525) {Vehicle path\\scored by CARLA};
+\draw[->] (gt.east) -- (pp.west);
+\draw[->] (orb.east) -- (pp.west);
+\draw[->] (pp) -- (out);
+\end{tikzpicture}
+\caption{The pose source changes between drives. The controller and scoring method are shared.}
+\end{figure}
+
+Each drive starts in a fresh Town02 world on a two-turn route with four scheduled oncoming cars. Each 0.05-s simulation step waits for localization. Enabled weather factors change at 25 s near the second turn. Night sets solar altitude to $-45^\circ$. The rain group sets cloud cover, precipitation, deposits and wetness to 100\%. Dense fog sets density to 100\%, distance to 0 m and falloff to 0. We test the full $2^3$ matrix, repeat the full storm and separately replace both images with black frames for 0.20 or 1.00 s in daylight.
+
+Cross-track error measures perpendicular rear-axle displacement from the route. Departure requires absolute cross-track error plus half vehicle width to exceed half local lane width for 0.5 s. An unavailable pose commands full braking. A 0.5-s tracking-loss timeout ends the ORB drive. Finishing requires less than 2 m remaining and the rear axle within 3 m of the endpoint. A retrospective burst requires valid position error above 1 m or absolute heading error above $5^\circ$ for at least 0.25 s.
+
+\section{Experiments and Ablations}
+The first 300 frames of KITTI 07 returned 300 valid poses with 0.460 m online position RMSE after starting-pose alignment. Both arms also finished an earlier 105-m CARLA route in daylight, rain, low light and at a higher target speed.
+\begin{table}[t]
+\centering
+\caption{Urban results. Ground truth finished all pairs. Peak error uses valid ORB position estimates.}
+\label{tab:r}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\toprule Condition & ORB outcome & Progress (\%) & Peak (m)\\
+\midrule
+Daylight & Finish & 99.0 & 0.30 \\
+Night & Finish & 99.0 & 0.46 \\
+Rain & Finish & 99.0 & 0.44 \\
+Dense fog & Departure & 79.7 & 1.81 \\
+Night + rain & Departure & 63.0 & 1.90 \\
+Night + fog & Departure & 61.8 & 2.53 \\
+Rain + fog & Departure & 61.4 & 2.49 \\
+Storm & Departure & 61.5 & 3.04 \\
+Storm repeat & Departure & 61.2 & 3.01 \\
+0.20 s blackout & Finish & 99.0 & 0.41 \\
+1.00 s blackout & Tracking loss & 47.5 & 0.16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ground truth finished all eleven drives (Table~\ref{tab:r}). ORB finished daylight, night alone, rain alone and the short blackout. Dense fog alone caused departure at 41.65 s. All two-factor combinations caused departure at 32.50--33.30 s. Night plus rain failed even though both single-factor drives finished. Its peak heading error was $1.61^\circ$. The two full storms departed at 32.60 and 32.45 s. No collisions occurred across the 22 drives.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.94\columnwidth,height=3.7cm,xmin=24,xmax=34,ymin=0,ymax=3.4,ylabel={Position error (m)},xticklabels=\empty,grid=major]
+\addplot[very thick,orange!70!black] table[x=t,y=e,col sep=comma]{storm.csv};
+\addplot[gray,dashed] coordinates {(24,1) (34,1)};
+\addplot[gray,dotted] coordinates {(25,0) (25,3.4)};
+\addplot[red!65!black,dashed] coordinates {(32.6,0) (32.6,3.4)};
+\end{axis}
+\end{tikzpicture}\\
+\begin{tikzpicture}
+\begin{axis}[width=.94\columnwidth,height=4.4cm,xmin=24,xmax=34,ymin=0,ymax=1.55,xlabel={Simulation time (s)},ylabel={Absolute cross-track (m)},grid=major,legend style={font=\scriptsize,at={(.03,.96)},anchor=north west,draw=none}]
+\addplot[thick,blue!65!black] table[x=t,y=c,col sep=comma]{ground_truth.csv};
+\addlegendentry{Ground truth control}
+\addplot[very thick,orange!70!black] table[x=t,y=c,col sep=comma]{storm.csv};
+\addlegendentry{ORB control}
+\addplot[gray,dotted,forget plot] coordinates {(25,0) (25,1.55)};
+\addplot[red!65!black,dashed,forget plot] coordinates {(32.6,0) (32.6,1.55)};
+\end{axis}
+\end{tikzpicture}
+\caption{First full storm. The vertical lines mark weather onset (25 s, dotted) and ORB departure (32.60 s, dashed). The horizontal dashed line marks 1 m of position error.}
+\label{fig:s}
+\end{figure}
+
+\section{Failure Analysis and Limitations}
+The first storm burst began at 30.65 s (Fig.~\ref{fig:s}). At 31.00 s, the position estimate was 1.74 m off and heading error magnitude was $4.97^\circ$. ORB control commanded $-0.372$ normalized steering versus $-0.071$ with ground truth. At 32.60 s the respective lane errors were 1.31 and 0.03 m. All six weather departures retained 100\% valid poses. The short blackout caused four ticks of braking before tracking returned. The longer scheduled blackout triggered the timeout at 25.50 s and 47.5\% progress, before the cameras cleared.
+
+Across 149 stereo pairs per drive matched by simulation time (25.0--32.4 s), mean pose round-trip time was 21.4 ms in daylight, 11.7 ms in the storm and 11.5 ms in its repeat. The native tracking call averaged 20.2, 10.6 and 10.4 ms, respectively. The logs lack per-stage timings and feature counts, so the cause of the shorter storm runtime remains unresolved. Lockstep timings characterize localization on one desktop. End-to-end deadline behavior, energy and hardware cost were unmeasured.
+
+Only the storm was repeated. We shortened the exploratory route after ground truth departed on a later bend, selecting a section the controller could complete. The rain group bundles four rendering parameters and fog was tested at one severe setting. The burst uses ground truth and provides retrospective timing. Trial stop rules bound the observed zero collisions to the logged portions of the drives.
+
+\section{Conclusion}
+Both storm runs produced valid but inaccurate poses through departure. Explicit tracking loss produced braking. The paired experiment links estimator behavior to measured vehicle motion. Repeats across routes and intermediate visibility levels could test whether these failure intervals hold. The \href{https://github.com/Shanthanu-g/Visual-SLAM-CMPE249/blob/main/START_HERE.md}{startup guide} and \href{https://github.com/Shanthanu-g/Visual-SLAM-CMPE249/blob/main/docs/urban_evidence.zip}{telemetry archive} support reproduction.
+\begin{thebibliography}{4}
+\bibitem{orb} C. Campos et al., \emph{ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial, and Multi-Map SLAM}, IEEE Transactions on Robotics, 2021.
+\bibitem{kitti} A. Geiger, P. Lenz, and R. Urtasun, \emph{Are We Ready for Autonomous Driving? The KITTI Vision Benchmark Suite}, CVPR, 2012.
+\bibitem{carla} A. Dosovitskiy et al., \emph{CARLA: An Open Urban Driving Simulator}, CoRL, 2017.
+\bibitem{dpvo} Z. Teed, L. Lipson, and J. Deng, \emph{Deep Patch Visual Odometry}, NeurIPS, 2023.
+\end{thebibliography}
+\end{document}
