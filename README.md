@@ -10,12 +10,11 @@ Ground truth finished all 11 drives. ORB finished four, left the lane six times 
 - [Set up and run the demo on Windows](START_HERE.md)
 - [Failure conditions and paired measurements](docs/urban_failures.md)
 - [Experiment protocol and telemetry fields](docs/experiment_protocol.md)
-- [Team roles and report schedule](TEAM_PLAN.md)
 - [Related work](literature_survey.md)
 
 ## Reproduce the results
 
-[Final paper (PDF)](report/final_report.pdf) · [LaTeX source](report/final_report.tex) · [Demo recording script](docs/DEMO_RECORDING.md)
+[Final paper (PDF)](report/final_report.pdf)
 
 1. Follow [START_HERE.md](START_HERE.md) to install CARLA 0.9.15 on Windows and build ORB-SLAM3 in Ubuntu 22.04 under WSL 2.
 2. From the clone in PowerShell, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\demo.ps1` for the matched storm pair.
@@ -23,9 +22,8 @@ Ground truth finished all 11 drives. ORB finished four, left the lane six times 
 
 To review the paper's results without CARLA, extract [urban_evidence.zip](docs/urban_evidence.zip). Each condition contains its manifest and both drives' telemetry and summaries. Run `python scripts/analyze_carla.py pair <extracted-root>/storm` inside the project's Python environment for the storm comparison. [urban_trials.csv](docs/urban_trials.csv) is the source for the paper's outcome table. The paper's vector plots use the matched storm telemetry in `report/storm.csv` and `report/ground_truth.csv`.
 
-Build the paper from `report/` with `tectonic final_report.tex`.
 
-Shanthanu worked on the CARLA and stereo integration, the controller, and simulator runs. Bhavdeep worked on the experiment protocol, telemetry analysis, and results interpretation. [Team notes](TEAM_PLAN.md)
+Shanthanu worked on the CARLA and stereo integration, the controller, and simulator runs. Bhavdeep worked on the experiment protocol, telemetry analysis, and results interpretation.
 
 ## Project files
 
