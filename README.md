@@ -2,9 +2,10 @@
 
 CMPE 249 · Shanthanu Gopikrishnan and Bhavdeep Randhawa
 
-We drive the same CARLA route twice. Pure Pursuit steers from the simulator's vehicle pose on the first drive and from stereo ORB-SLAM3 on the second. CARLA measures the actual path of both cars. A scalar speedometer and one known starting pose are available in both runs.
+We wanted to see when a bad pose estimate actually makes a car leave its lane. We drove the same 185 m route in CARLA with the same Pure Pursuit controller. One car used ground truth and the other used stereo ORB-SLAM3.
 
-The December 3 demo uses a 185 m Town02 route with two turns and four oncoming cars. At 25 seconds the weather changes near the second turn. Watch the estimated pose, actual distance from lane center, and route progress. ORB can keep reporting valid tracking while giving the controller the wrong heading.
+Ground truth finished all 11 drives. ORB finished four, left the lane six times and stopped once after losing tracking. During all six departures, ORB still reported valid tracking.
+
 
 - [Set up and run the demo on Windows](START_HERE.md)
 - [Failure conditions and paired measurements](docs/urban_failures.md)
@@ -22,7 +23,7 @@ The December 3 demo uses a 185 m Town02 route with two turns and four oncoming c
 
 To review the paper's results without CARLA, extract [urban_evidence.zip](docs/urban_evidence.zip). Each condition contains its manifest and both drives' telemetry and summaries. Run `python scripts/analyze_carla.py pair <extracted-root>/storm` inside the project's Python environment for the storm comparison. [urban_trials.csv](docs/urban_trials.csv) is the source for the paper's outcome table. The paper's vector plots use the matched storm telemetry in `report/storm.csv` and `report/ground_truth.csv`.
 
-Build the paper from `report/` with `tectonic final_report.tex`. Set `\DemoURL` in the source after the video is uploaded and rebuild.
+Build the paper from `report/` with `tectonic final_report.tex`.
 
 Shanthanu worked on the CARLA and stereo integration, the controller, and simulator runs. Bhavdeep worked on the experiment protocol, telemetry analysis, and results interpretation. [Team notes](TEAM_PLAN.md)
 

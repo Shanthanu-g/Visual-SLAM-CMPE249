@@ -9,3 +9,13 @@ __pycache__/
 *.pyc
 core
 core.*
+
+
+# Local notes and report build files
+/ai_novelty_feasibility_audit.md
+/PROJECT_HANDOFF.md
+/report/*.log
+/report/*.aux
+/report/*.out
+/report/urban_rows.tex
+/report/CMPE249_Final_Report.docx
